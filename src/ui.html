@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Moochcy</title>
+<style>
+:root{--bg:#fff;--fg:#16181d;--soft:#f2f3f5;--accent:#2f6bff}
+@media (prefers-color-scheme:dark){:root{--bg:#101114;--fg:#eceef2;--soft:#1c1e24}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh}
+header{padding:12px 16px;font-weight:700}
+#log{flex:1;overflow:auto;padding:0 16px}
+.m{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{background:var(--accent);color:#fff;border-radius:14px;padding:8px 12px;margin-left:15%}
+.box{background:var(--soft);border-radius:12px;padding:10px 12px}
+pre{margin:6px 0 0;max-height:40vh;overflow:auto;white-space:pre-wrap;font-size:12px}
+form{display:flex;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+textarea{flex:1;resize:none;border:0;border-radius:12px;padding:10px 12px;background:var(--soft);color:var(--fg);font:inherit}
+button{border:0;border-radius:12px;padding:10px 16px;background:var(--accent);color:#fff;font:inherit}
+button.no{background:var(--soft);color:var(--fg)}
+button:disabled{opacity:.5}
+.row{display:flex;gap:8px;margin-top:8px}
+</style>
+</head>
+<body>
+<header>Moochcy</header>
+<div id="log"></div>
+<form id="f"><textarea id="q" rows="2" placeholder="Mau ngoding apa?"></textarea><button id="s">Kirim</button></form>
+<script>
+const $ = id => document.getElementById(id);
+const token = location.hash.slice(1);
+
+// Semua teks dipasang lewat textContent supaya aman dari XSS.
+function add(cls, text, pre) {
+  const d = document.createElement('div');
+  d.className = 'm ' + cls;
+  d.textContent = text;
+  if (pre !== undefined) {
+    const p = document.createElement('pre');
+    p.textContent = pre;
+    d.append(p);
+  }
+  $('log').append(d);
+  $('log').scrollTop = $('log').scrollHeight;
+  return d;
+}
+
+async function call(path, body) {
+  $('s').disabled = true;
+  const wait = add('', 'Lagi mikir…');
+  try {
+    const r = await fetch(path, {method: 'POST', headers: {'X-Token': token}, body: JSON.stringify(body)});
+    if (!r.ok) throw new Error(await r.text());
+    render(await r.json());
+  } catch (e) {
+    add('box', 'Error: ' + e.message);
+    $('s').disabled = false;
+  }
+  wait.remove();
+}
+
+function render(data) {
+  for (const e of data.events) {
+    if (e.type === 'text') add('', e.text);
+    else add('box', '🔧 ' + e.name, e.result);
+  }
+  if (data.error) add('box', 'Error: ' + data.error);
+  if (data.pending) ask(data.pending);
+  $('s').disabled = !!data.pending;
+}
+
+function ask(p) {
+  const detail = Object.entries(p.args || {}).map(([k, v]) => k + ':\n' + v).join('\n\n');
+  const box = add('box', 'Izinkan ' + p.name + '?', detail);
+  const row = document.createElement('div');
+  row.className = 'row';
+  for (const [label, allow] of [['Izinkan', true], ['Tolak', false]]) {
+    const b = document.createElement('button');
+    b.textContent = label;
+    if (!allow) b.className = 'no';
+    b.onclick = () => { row.remove(); call('/api/decide', {id: p.id, allow}); };
+    row.append(b);
+  }
+  box.append(row);
+  $('log').scrollTop = $('log').scrollHeight;
+}
+
+$('f').onsubmit = e => {
+  e.preventDefault();
+  const text = $('q').value.trim();
+  if (!text || $('s').disabled) return;
+  $('q').value = '';
+  add('user', text);
+  call('/api/chat', {message: text});
+};
+</script>
+</body>
+</html>
