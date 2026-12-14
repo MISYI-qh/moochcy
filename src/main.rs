@@ -1,6 +1,7 @@
 mod agent;
 mod api;
 mod llm;
+mod term;
 mod tools;
 
 use agent::Agent;
@@ -11,6 +12,7 @@ use std::sync::{Arc, Mutex};
 use tiny_http::{Header, Method, Request, Response, Server};
 
 const UI: &str = include_str!("ui.html");
+const CSS: &str = include_str!("app.css");
 const EDITOR: &str = include_str!("editor.js");
 
 fn main() {
@@ -25,6 +27,7 @@ struct App {
     root: PathBuf,
     addr: String,
     token: String,
+    term: Mutex<Option<term::Terminal>>,
 }
 
 fn serve() -> Result<(), String> {
@@ -39,7 +42,7 @@ fn serve() -> Result<(), String> {
     println!("Buka di browser: http://{addr}/#{token}");
 
     let agent = Mutex::new(Agent::new(llm::Config::load(), root.clone()));
-    let app = Arc::new(App { agent, root, addr, token });
+    let app = Arc::new(App { agent, root, addr, token, term: Mutex::new(None) });
     for mut req in server.incoming_requests() {
         let app = app.clone();
         // Satu thread per permintaan, supaya editor tidak macet saat AI berpikir.
@@ -77,6 +80,7 @@ fn handle(req: &mut Request, app: &App) -> (u16, &'static str, String) {
     if *req.method() == Method::Get {
         return match req.url() {
             "/" => (200, "text/html; charset=utf-8", UI.into()),
+            "/app.css" => (200, "text/css; charset=utf-8", CSS.into()),
             "/editor.js" => (200, "text/javascript; charset=utf-8", EDITOR.into()),
             _ => (404, TEXT, "Tidak ada".into()),
         };

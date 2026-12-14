@@ -121,7 +121,7 @@ fn execute(root: &Path, name: &str, args: &Value) -> Result<String, String> {
     }
 }
 
-pub fn shell(root: &Path, command: &str) -> Result<String, String> {
+fn shell(root: &Path, command: &str) -> Result<String, String> {
     let mut child = Command::new("sh")
         // Gabungkan stderr ke stdout supaya urutannya tetap.
         .args(["-c", "exec 2>&1; eval \"$1\"", "sh", command])

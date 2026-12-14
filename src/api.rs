@@ -1,5 +1,6 @@
 //! Endpoint untuk editor, file, terminal, setelan, dan chat.
 
+use crate::term::Terminal;
 use crate::{tools, App};
 use serde_json::{json, Value};
 use std::fs;
@@ -42,8 +43,32 @@ pub fn route(url: &str, body: &Value, app: &App) -> Result<Value, String> {
             fs::write(path, content).map_err(io)?;
             json!({})
         }
-        // Terminal: perintah diketik sendiri oleh pengguna, jadi tidak perlu izin.
-        "/api/exec" => json!({ "output": tools::shell(&app.root, text("command"))? }),
+        // Terminal diketik sendiri oleh pengguna, jadi tidak perlu izin.
+        "/api/term/input" => {
+            with_term(app, |t| t.write(text("data").as_bytes()).map_err(io))?;
+            json!({})
+        }
+        "/api/term/resize" => {
+            let size = |k: &str| body[k].as_u64().unwrap_or(0).clamp(2, 500) as u16;
+            with_term(app, |t| {
+                t.resize(size("cols"), size("rows"));
+                Ok(())
+            })?;
+            json!({})
+        }
+        "/api/term/read" => {
+            // Kunci dilepas sebelum menunggu, supaya input tetap bisa masuk.
+            let wait = with_term(app, |t| Ok(t.reader()))?;
+            let (data, next, closed) = wait(body["from"].as_u64().unwrap_or(0) as usize);
+            json!({ "data": data, "next": next, "closed": closed })
+        }
+        "/api/term/restart" => {
+            let mut slot = app.term.lock().map_err(|_| "Terminal rusak")?;
+            if slot.as_ref().is_some_and(|t| t.closed()) {
+                *slot = None;
+            }
+            json!({})
+        }
         "/api/config" => {
             let mut agent = agent()?;
             if body["base_url"].is_string() {
@@ -70,4 +95,13 @@ pub fn route(url: &str, body: &Value, app: &App) -> Result<Value, String> {
         }
         _ => return Err("Tidak ada".into()),
     })
+}
+
+/// Terminal dibuka saat pertama kali dipakai.
+fn with_term<T>(app: &App, f: impl FnOnce(&Terminal) -> Result<T, String>) -> Result<T, String> {
+    let mut slot = app.term.lock().map_err(|_| "Terminal rusak")?;
+    if slot.is_none() {
+        *slot = Some(Terminal::open(&app.root).map_err(|e| format!("Gagal membuka terminal: {e}"))?);
+    }
+    f(slot.as_ref().ok_or("Terminal belum siap")?)
 }

@@ -1,0 +1,57 @@
+@import '@xterm/xterm/css/xterm.css';
+
+:root{--bg:#0b0d12;--panel:#131720;--raise:#1b2030;--line:#232a3a;--fg:#e7eaf0;--dim:#8a93a8;--accent:#7c9cff;--ink:#0b0d12;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.55 system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{display:flex;gap:10px;align-items:center;height:52px;padding:0 14px;border-bottom:1px solid var(--line)}
+header .logo{color:var(--accent);width:24px;height:24px}
+header b{font-size:16px;letter-spacing:.3px}
+#title{flex:1;color:var(--dim);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:12px;min-height:40px;padding:0 14px;background:var(--accent);color:var(--ink);font:inherit;font-weight:600}
+button.ghost{background:var(--raise);color:var(--fg);font-weight:400}
+button.icon{width:40px;padding:0}
+button:active{filter:brightness(1.2)}
+button:disabled{opacity:.45}
+input,textarea,select{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel);color:var(--fg);font:inherit;outline:0}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+main{flex:1;min-height:0}
+section{display:none;height:100%;flex-direction:column}
+section.on{display:flex}
+.scroll{flex:1;overflow:auto;padding:12px 14px}
+nav{display:flex;border-top:1px solid var(--line);background:var(--panel);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;flex-direction:column;gap:3px;background:none;color:var(--dim);padding:0;font-size:11px;font-weight:500}
+nav button svg{width:46px;height:26px;padding:3px 0;border-radius:13px}
+nav button.on{color:var(--fg)}
+nav button.on svg{background:var(--raise);color:var(--accent)}
+.bar{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);align-items:flex-end}
+.bar textarea{resize:none}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:7px 8px;border-top:1px solid var(--line);scrollbar-width:none}
+.chips button{min-width:40px;min-height:36px;padding:0 11px;white-space:nowrap;font-family:monospace;border-radius:9px}
+.chips button.lock{background:var(--accent);color:var(--ink)}
+.item{width:100%;justify-content:flex-start;background:none;color:var(--fg);font-weight:400;padding:0 8px;min-height:46px;border-radius:10px}
+.item svg{color:var(--dim)}
+.item.dir svg{color:var(--accent)}
+#tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--panel);scrollbar-width:none}
+.tab{display:flex;align-items:center;border-bottom:2px solid transparent;color:var(--dim);white-space:nowrap}
+.tab.on{color:var(--fg);border-color:var(--accent);background:var(--bg)}
+.tab button{background:none;color:inherit;font-weight:400;min-height:38px;padding:0 6px 0 12px}
+.tab button.icon{width:32px;padding:0}
+.tab svg{width:14px;height:14px}
+#editor{flex:1;min-height:0}
+#editor .cm-editor{height:100%;font-size:13px}
+.empty{margin:auto;text-align:center;color:var(--dim);padding:24px;max-width:320px}
+.empty svg{width:40px;height:40px;color:var(--accent)}
+.empty h2{color:var(--fg);font-size:18px;margin:10px 0 4px}
+.empty button{width:100%;margin-top:8px}
+.m{margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{margin-left:auto;width:fit-content;max-width:85%;background:var(--raise);border-radius:16px 16px 4px 16px;padding:9px 13px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 13px}
+.box summary,.head{display:flex;align-items:center;gap:8px;font-weight:600}
+.box svg{color:var(--accent)}
+pre{margin:8px 0 0;max-height:32vh;overflow:auto;white-space:pre-wrap;font-size:12px}
+#xterm{flex:1;min-height:0;padding:6px 8px;overflow:hidden}
+label{display:block;margin:14px 0 6px;color:var(--dim);font-size:12px}
+.row{display:flex;gap:8px;margin-top:12px}
+.row button{flex:1}

@@ -251,8 +251,9 @@ dependencies = [
 
 [[package]]
 name = "moochcy"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
+ "libc",
  "serde_json",
  "tiny_http",
  "ureq",

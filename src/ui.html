@@ -4,60 +4,57 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Moochcy</title>
-<style>
-:root{--bg:#0f1115;--panel:#171a21;--line:#252a34;--fg:#e6e9ef;--dim:#8b93a3;--accent:#5b8cff;color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh}
-header{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
-header b{font-size:16px}
-#name{flex:1;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
-main{flex:1;min-height:0}
-section{display:none;height:100%;flex-direction:column}
-section.on{display:flex}
-.scroll{flex:1;overflow:auto;padding:8px 14px}
-nav{display:flex;border-top:1px solid var(--line);background:var(--panel);padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;background:none;color:var(--dim);border-radius:0;padding:8px 0;font-size:11px}
-nav button span{display:block;font-size:18px}
-nav button.on{color:var(--accent)}
-button{border:0;border-radius:10px;padding:8px 14px;background:var(--accent);color:#fff;font:inherit}
-button.ghost{background:var(--panel);color:var(--fg);border:1px solid var(--line)}
-button:disabled{opacity:.5}
-input,textarea,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--panel);color:var(--fg);font:inherit}
-.bar{display:flex;gap:8px;padding:8px 10px;border-top:1px solid var(--line)}
-.bar textarea,.bar input{resize:none}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:6px 10px;border-top:1px solid var(--line)}
-.chips button{padding:4px 11px;white-space:nowrap;font-family:monospace}
-.item{display:block;width:100%;text-align:left;background:none;color:var(--fg);border-bottom:1px solid var(--line);border-radius:0;padding:11px 2px}
-.m{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.user{background:var(--accent);color:#fff;border-radius:14px;padding:8px 12px;margin-left:15%}
-.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-pre{margin:6px 0 0;max-height:35vh;overflow:auto;white-space:pre-wrap;font-size:12px}
-#editor{flex:1;min-height:0}
-#editor .cm-editor{height:100%;font-size:13px}
-#term{font:12px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
-label{display:block;margin:12px 0 4px;color:var(--dim)}
-.row{display:flex;gap:8px;margin-top:8px}
-</style>
+<link rel="stylesheet" href="/app.css">
+
 </head>
 <body>
-<header><b>Moochcy</b><div id="name"></div><button id="save" hidden>Simpan</button></header>
+<svg hidden>
+  <symbol id="i-logo" viewBox="0 0 24 24"><path d="M3 18V7l5 6 4-5 4 5 5-6v11"/></symbol>
+  <symbol id="i-files" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></symbol>
+  <symbol id="i-ai" viewBox="0 0 24 24"><path d="M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v4M17 18h4"/></symbol>
+  <symbol id="i-term" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9l3 3-3 3M13 15h4"/></symbol>
+  <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l4 4v12H4V4zM8 4v5h7V4M8 20v-6h8v6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h11a5 5 0 0 1 0 10"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 7l5 5-5 5M20 12H9a5 5 0 0 0 0 10"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+</svg>
+<header>
+  <svg class="logo"><use href="#i-logo"/></svg><b>Moochcy</b><div id="title"></div>
+  <button class="ghost icon" id="find" hidden aria-label="Cari"><svg><use href="#i-search"/></svg></button>
+  <button class="icon" id="save" hidden aria-label="Simpan"><svg><use href="#i-save"/></svg></button>
+</header>
 <main>
 <section id="files">
   <div class="scroll" id="list"></div>
-  <div class="bar"><input id="newname" placeholder="nama file baru, mis. src/main.rs"><button id="new">Buat</button></div>
+  <div class="bar"><input id="newname" placeholder="File baru, mis. src/main.rs" autocapitalize="off"><button class="icon" id="new" aria-label="Buat"><svg><use href="#i-plus"/></svg></button></div>
 </section>
 <section id="code">
-  <div id="editor"></div>
-  <div class="chips" id="keys"></div>
+  <div id="tabs"></div>
+  <div class="empty" id="nofile"><svg><use href="#i-code"/></svg><h2>Belum ada file</h2><button id="browse">Buka file</button></div>
+  <div id="editor" hidden></div>
+  <div class="chips" id="keys" hidden></div>
 </section>
 <section id="chat" class="on">
-  <div class="scroll" id="log"></div>
-  <form class="bar" id="f"><textarea id="q" rows="2" placeholder="Mau ngoding apa?"></textarea><button id="s">Kirim</button></form>
+  <div class="scroll" id="log">
+    <div class="empty" id="hello"><svg><use href="#i-ai"/></svg><h2>Mau bikin apa?</h2><div id="ideas"></div></div>
+  </div>
+  <form class="bar" id="f"><textarea id="q" rows="2" placeholder="Tulis permintaan"></textarea><button class="icon" id="s" aria-label="Kirim"><svg><use href="#i-send"/></svg></button></form>
 </section>
 <section id="terminal">
-  <div class="scroll" id="term"></div>
+  <div id="xterm"></div>
+  <div class="chips" id="termkeys"></div>
   <div class="chips" id="quick"></div>
-  <form class="bar" id="t"><input id="cmd" placeholder="perintah…" autocapitalize="off" autocomplete="off" spellcheck="false"><button id="run">Jalan</button></form>
 </section>
 <section id="settings">
   <div class="scroll">
@@ -88,66 +85,126 @@ function el(tag, cls, text) {
   d.textContent = text ?? '';
   return d;
 }
-
-// Tab
-const tabs = [['files','📁','File'],['code','📝','Editor'],['chat','✨','AI'],['terminal','⌨️','Terminal'],['settings','⚙️','Setelan']];
-function show(id) {
-  for (const [t] of tabs) $(t).classList.toggle('on', t === id);
-  for (const b of $('nav').children) b.classList.toggle('on', b.dataset.tab === id);
-  $('save').hidden = id !== 'code' || !current;
-  if (id === 'files') list(dir);
+function icon(name) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  const use = document.createElementNS(ns, 'use');
+  use.setAttribute('href', '#i-' + name);
+  svg.append(use);
+  return svg;
 }
-for (const [id, icon, label] of tabs) {
-  const b = el('button', '', label);
-  b.dataset.tab = id;
-  b.prepend(el('span', '', icon));
-  b.onclick = () => show(id);
+function button(cls, name, label, fn) {
+  const b = el('button', cls, label);
+  if (name) b.prepend(icon(name));
+  b.onclick = fn;
+  return b;
+}
+
+// Navigasi
+let view = 'chat';
+const views = [['files','files','File'],['code','code','Editor'],['chat','ai','AI'],['terminal','term','Terminal'],['settings','set','Setelan']];
+function show(id) {
+  view = id;
+  for (const [v] of views) $(v).classList.toggle('on', v === id);
+  for (const b of $('nav').children) b.classList.toggle('on', b.dataset.view === id);
+  draw();
+  if (id === 'files') list(dir);
+  if (id === 'terminal') startTerminal();
+}
+for (const [id, name, label] of views) {
+  const b = button('', name, label, () => show(id));
+  b.dataset.view = id;
   $('nav').append(b);
 }
 
-// File
-let dir = '', current = '', saved = '';
+// File dan tab
+let dir = '', current = null;
+const files = new Map(); // path -> {state, saved}
 const editor = Moochcy.editor($('editor'), () => save());
 const join = (a, b) => a ? a + '/' + b : b;
-const dirty = () => current && editor.get() !== saved;
+const keep = () => { if (current) files.get(current).state = editor.state(); };
+const text = path => (path === current ? editor.state() : files.get(path).state).doc.toString();
+const isDirty = path => text(path) !== files.get(path).saved;
+const anyDirty = () => [...files.keys()].some(isDirty);
 
+function draw() {
+  const code = view === 'code' && current !== null;
+  $('save').hidden = $('find').hidden = !code;
+  $('editor').hidden = $('keys').hidden = current === null;
+  $('nofile').hidden = current !== null;
+  $('title').textContent = view === 'code' ? current ?? '' : view === 'files' ? '/' + dir : '';
+  $('tabs').replaceChildren(...[...files.keys()].map(path => {
+    const tab = el('div', 'tab' + (path === current ? ' on' : ''));
+    const x = button('icon', 'x', '', () => close(path));
+    x.setAttribute('aria-label', 'Tutup');
+    tab.append(button('', '', path.split('/').pop(), () => select(path)), x);
+    return tab;
+  }));
+}
+function select(path) {
+  keep();
+  current = path;
+  editor.show(files.get(path).state);
+  draw();
+}
+function close(path) {
+  if (isDirty(path) && !confirm('Perubahan belum disimpan. Buang?')) return;
+  keep();
+  files.delete(path);
+  if (path === current) {
+    current = null;
+    const next = [...files.keys()].pop();
+    if (next) return select(next);
+  }
+  draw();
+}
 async function list(path) {
   try {
     const items = await api('/api/list', {path});
     dir = path;
-    $('list').replaceChildren();
-    if (dir) row('⬆️ ..', () => list(dir.split('/').slice(0, -1).join('/')));
-    for (const i of items) row((i.dir ? '📁 ' : '📄 ') + i.name, () => (i.dir ? list : open)(join(dir, i.name)));
+    const rows = items.map(i => button('item' + (i.dir ? ' dir' : ''), i.dir ? 'files' : 'file', i.name,
+      () => (i.dir ? list : open)(join(dir, i.name))));
+    if (dir) rows.unshift(button('item', 'back', 'Kembali', () => list(dir.split('/').slice(0, -1).join('/'))));
+    $('list').replaceChildren(...rows);
+    draw();
   } catch (e) { alert(e.message); }
 }
-function row(text, fn) {
-  const b = el('button', 'item', text);
-  b.onclick = fn;
-  $('list').append(b);
-}
 async function open(path) {
-  if (path !== current && dirty() && !confirm('Perubahan belum disimpan. Buang?')) return;
   try {
-    if (path !== current || !dirty()) {
+    if (!files.has(path)) {
       const {content} = await api('/api/read', {path});
-      current = path;
-      editor.set(content, path);
-      saved = editor.get();
+      const state = editor.create(content, path);
+      files.set(path, {state, saved: state.doc.toString()});
     }
-    $('name').textContent = current;
+    select(path);
     show('code');
   } catch (e) { alert(e.message); }
 }
 async function save() {
   if (!current) return;
-  const content = editor.get();
+  const path = current, content = text(path);
   try {
-    await api('/api/save', {path: current, content});
-    saved = content;
-    $('name').textContent = current + ' ✓';
+    await api('/api/save', {path, content});
+    files.get(path).saved = content;
+    $('title').textContent = path + ' (tersimpan)';
   } catch (e) { alert(e.message); }
 }
+// File yang tidak sedang diubah dimuat ulang, mis. setelah diedit AI.
+async function reload() {
+  for (const [path, f] of files) {
+    if (isDirty(path)) continue;
+    try {
+      const {content} = await api('/api/read', {path});
+      if (content === f.saved) continue;
+      f.state = editor.create(content, path);
+      f.saved = f.state.doc.toString();
+      if (path === current) editor.show(f.state);
+    } catch { /* file sudah dihapus: biarkan tab apa adanya */ }
+  }
+}
 $('save').onclick = save;
+$('find').onclick = () => editor.search();
+$('browse').onclick = () => show('files');
 $('new').onclick = async () => {
   const name = $('newname').value.trim();
   if (!name) return;
@@ -160,98 +217,133 @@ $('new').onclick = async () => {
     open(path);
   } catch (e) { alert(e.message); }
 };
-for (const k of ['Tab','{','}','(',')','[',']','<','>','"',"'",';',':','=','/','|','&','!','_','↶','↷']) {
-  const b = el('button', 'ghost', k);
+function key(row, label, name, fn) {
+  const b = button('ghost', name, name ? '' : label, fn);
+  b.setAttribute('aria-label', label);
   b.onpointerdown = e => e.preventDefault(); // keyboard HP tetap terbuka
-  b.onclick = () => current && editor.key(k);
-  $('keys').append(b);
+  $(row).append(b);
+  return b;
 }
-addEventListener('beforeunload', e => { if (dirty()) e.preventDefault(); });
+for (const k of ['Tab','undo','redo','{','}','(',')','[',']','<','>','"',"'",';',':','=','/','|','&','!','_']) {
+  key('keys', k, k === 'undo' || k === 'redo' ? k : '', () => editor.key(k));
+}
+addEventListener('beforeunload', e => { keep(); if (anyDirty()) e.preventDefault(); });
 
 // Chat AI
-function add(cls, text, pre) {
-  const d = el('div', 'm ' + cls, text);
-  if (pre !== undefined) d.append(el('pre', '', pre));
-  $('log').append(d);
+function add(node) {
+  $('hello').hidden = true;
+  $('log').append(node);
   $('log').scrollTop = $('log').scrollHeight;
-  return d;
+  return node;
+}
+const say = (cls, t) => add(el('div', 'm ' + cls, t));
+function toolCard(e) {
+  const d = el('details', 'm box');
+  const s = el('summary', '', e.name + (e.args?.path ? ' ' + e.args.path : ''));
+  s.prepend(icon('term'));
+  d.append(s, el('pre', '', e.result));
+  add(d);
 }
 async function talk(path, body) {
   $('s').disabled = true;
-  const wait = add('', 'Lagi mikir…');
+  const wait = say('', 'Sedang berpikir…');
   try {
     const data = await api(path, body);
-    for (const e of data.events) e.type === 'text' ? add('', e.text) : add('box', '🔧 ' + e.name, e.result);
-    if (data.error) add('box', 'Error: ' + data.error);
+    for (const e of data.events) e.type === 'text' ? say('', e.text) : toolCard(e);
+    if (data.error) say('box', 'Error: ' + data.error);
     if (data.pending) ask(data.pending);
     $('s').disabled = !!data.pending;
-    // File yang dibuka mungkin baru diubah AI.
-    if (current && !dirty()) {
-      const {content} = await api('/api/read', {path: current});
-      if (content !== saved) { editor.set(content, current); saved = editor.get(); }
-    }
+    await reload();
   } catch (e) {
-    add('box', 'Error: ' + e.message);
+    say('box', 'Error: ' + e.message);
     $('s').disabled = false;
   }
   wait.remove();
 }
 function ask(p) {
-  const detail = Object.entries(p.args || {}).map(([k, v]) => k + ':\n' + v).join('\n\n');
-  const box = add('box', 'Izinkan ' + p.name + '?', detail);
-  const r = el('div', 'row');
+  const box = el('div', 'm box');
+  const head = el('div', 'head', 'Izinkan ' + p.name + '?');
+  head.prepend(icon('ai'));
+  const row = el('div', 'row');
   for (const [label, allow] of [['Izinkan', true], ['Tolak', false]]) {
-    const b = el('button', allow ? '' : 'ghost', label);
-    b.onclick = () => {
-      if (allow && dirty()) return alert('Simpan dulu file di editor.');
-      r.remove();
+    row.append(button(allow ? '' : 'ghost', '', label, () => {
+      keep();
+      if (allow && anyDirty()) return alert('Simpan dulu file di editor.');
+      row.remove();
       talk('/api/decide', {id: p.id, allow});
-    };
-    r.append(b);
+    }));
   }
-  box.append(r);
-  $('log').scrollTop = $('log').scrollHeight;
+  box.append(head, el('pre', '', Object.entries(p.args || {}).map(([k, v]) => k + ':\n' + v).join('\n\n')), row);
+  add(box);
 }
-$('f').onsubmit = e => {
-  e.preventDefault();
-  const text = $('q').value.trim();
-  if (!text || $('s').disabled) return;
+function send(message) {
+  if (!message || $('s').disabled) return;
   $('q').value = '';
-  add('user', text);
-  talk('/api/chat', {message: text});
-};
+  say('user', message);
+  talk('/api/chat', {message});
+}
+$('f').onsubmit = e => { e.preventDefault(); send($('q').value.trim()); };
+for (const idea of ['Jelaskan isi proyek ini', 'Cari bug di kode', 'Buat halaman web sederhana']) {
+  $('ideas').append(button('ghost', '', idea, () => send(idea)));
+}
 
 // Terminal
-async function exec(command) {
-  $('run').disabled = true;
-  $('term').append(el('div', '', '$ ' + command));
-  try {
-    $('term').append(el('div', '', (await api('/api/exec', {command})).output));
-  } catch (e) { $('term').append(el('div', '', e.message)); }
-  $('run').disabled = false;
-  $('term').scrollTop = $('term').scrollHeight;
+let terminal = null, ctrl = null, queue = Promise.resolve();
+function input(data) {
+  if (ctrl.classList.contains('lock') && data.length === 1) {
+    data = String.fromCharCode(data.toUpperCase().charCodeAt(0) & 31);
+    ctrl.classList.remove('lock');
+  }
+  // Diantrekan supaya urutan ketikan tidak tertukar.
+  queue = queue.then(() => api('/api/term/input', {data})).catch(e => terminal.term.write('\r\n' + e.message));
 }
-$('t').onsubmit = e => {
-  e.preventDefault();
-  const c = $('cmd').value.trim();
-  if (c && !$('run').disabled) { $('cmd').value = ''; exec(c); }
+const resize = () => {
+  if (view !== 'terminal' || !terminal) return;
+  terminal.fit();
+  api('/api/term/resize', {cols: terminal.term.cols, rows: terminal.term.rows}).catch(() => {});
 };
+async function poll() {
+  let from = 0;
+  try {
+    for (;;) {
+      const r = await api('/api/term/read', {from});
+      from = r.next;
+      if (r.data.length) terminal.term.write(new Uint8Array(r.data));
+      if (r.closed) break;
+    }
+    await api('/api/term/restart');
+    terminal.term.reset();
+    terminal.term.write('[shell selesai, dibuka lagi]\r\n');
+    poll();
+  } catch (e) { terminal.term.write('\r\n' + e.message + '\r\n'); }
+}
+function startTerminal() {
+  if (!terminal) {
+    terminal = Moochcy.terminal($('xterm'), input);
+    resize();
+    poll();
+  } else resize();
+  terminal.term.focus();
+}
+new ResizeObserver(resize).observe($('xterm'));
+key('termkeys', 'Esc', '', () => input('\x1b'));
+key('termkeys', 'Tab', '', () => input('\t'));
+ctrl = key('termkeys', 'Ctrl', '', () => ctrl.classList.toggle('lock'));
+for (const [name, code] of [['left','D'],['up','A'],['down','B'],['right','C']]) {
+  key('termkeys', name, name, () => input('\x1b[' + code));
+}
+for (const c of ['-', '/', '|', '~']) key('termkeys', c, '', () => input(c));
 const quick = {
-  'git status': () => exec('git status --short --branch'),
-  'git diff': () => exec('git diff'),
-  'git pull': () => exec('git pull --ff-only'),
+  'git status': () => input('git status\r'),
+  'git diff': () => input('git diff\r'),
+  'git pull': () => input('git pull --ff-only\r'),
   'commit': () => {
     const m = prompt('Pesan commit:');
-    if (m) exec("git add -A && git commit -m '" + m.replaceAll("'", "'\\''") + "'");
+    if (m) input("git add -A && git commit -m '" + m.replaceAll("'", "'\\''") + "'\r");
   },
-  'push': () => confirm('Push ke GitHub?') && exec('git push'),
-  'bersihkan': () => $('term').replaceChildren(),
+  'push': () => confirm('Push ke GitHub?') && input('git push\r'),
 };
-for (const [label, fn] of Object.entries(quick)) {
-  const b = el('button', 'ghost', label);
-  b.onclick = () => $('run').disabled || fn();
-  $('quick').append(b);
-}
+for (const [label, fn] of Object.entries(quick)) key('quick', label, '', fn);
 
 // Setelan
 const presets = {
@@ -281,7 +373,7 @@ $('savecfg').onclick = async () => {
     $('cfgmsg').textContent = 'Tersimpan ✓';
   } catch (e) { $('cfgmsg').textContent = e.message; }
 };
-api('/api/config').then(c => { filled(c); if (!c.base_url) show('settings'); }, e => add('box', 'Error: ' + e.message));
+api('/api/config').then(c => { filled(c); if (!c.base_url) show('settings'); }, e => say('box', 'Error: ' + e.message));
 show('chat');
 </script>
 </body>
