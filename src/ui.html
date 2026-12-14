@@ -2,98 +2,287 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Moochcy</title>
 <style>
-:root{--bg:#fff;--fg:#16181d;--soft:#f2f3f5;--accent:#2f6bff}
-@media (prefers-color-scheme:dark){:root{--bg:#101114;--fg:#eceef2;--soft:#1c1e24}}
+:root{--bg:#0f1115;--panel:#171a21;--line:#252a34;--fg:#e6e9ef;--dim:#8b93a3;--accent:#5b8cff;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh}
-header{padding:12px 16px;font-weight:700}
-#log{flex:1;overflow:auto;padding:0 16px}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh}
+header{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+header b{font-size:16px}
+#name{flex:1;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+main{flex:1;min-height:0}
+section{display:none;height:100%;flex-direction:column}
+section.on{display:flex}
+.scroll{flex:1;overflow:auto;padding:8px 14px}
+nav{display:flex;border-top:1px solid var(--line);background:var(--panel);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;color:var(--dim);border-radius:0;padding:8px 0;font-size:11px}
+nav button span{display:block;font-size:18px}
+nav button.on{color:var(--accent)}
+button{border:0;border-radius:10px;padding:8px 14px;background:var(--accent);color:#fff;font:inherit}
+button.ghost{background:var(--panel);color:var(--fg);border:1px solid var(--line)}
+button:disabled{opacity:.5}
+input,textarea,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--panel);color:var(--fg);font:inherit}
+.bar{display:flex;gap:8px;padding:8px 10px;border-top:1px solid var(--line)}
+.bar textarea,.bar input{resize:none}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:6px 10px;border-top:1px solid var(--line)}
+.chips button{padding:4px 11px;white-space:nowrap;font-family:monospace}
+.item{display:block;width:100%;text-align:left;background:none;color:var(--fg);border-bottom:1px solid var(--line);border-radius:0;padding:11px 2px}
 .m{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .user{background:var(--accent);color:#fff;border-radius:14px;padding:8px 12px;margin-left:15%}
-.box{background:var(--soft);border-radius:12px;padding:10px 12px}
-pre{margin:6px 0 0;max-height:40vh;overflow:auto;white-space:pre-wrap;font-size:12px}
-form{display:flex;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
-textarea{flex:1;resize:none;border:0;border-radius:12px;padding:10px 12px;background:var(--soft);color:var(--fg);font:inherit}
-button{border:0;border-radius:12px;padding:10px 16px;background:var(--accent);color:#fff;font:inherit}
-button.no{background:var(--soft);color:var(--fg)}
-button:disabled{opacity:.5}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+pre{margin:6px 0 0;max-height:35vh;overflow:auto;white-space:pre-wrap;font-size:12px}
+#editor{flex:1;min-height:0}
+#editor .cm-editor{height:100%;font-size:13px}
+#term{font:12px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+label{display:block;margin:12px 0 4px;color:var(--dim)}
 .row{display:flex;gap:8px;margin-top:8px}
 </style>
 </head>
 <body>
-<header>Moochcy</header>
-<div id="log"></div>
-<form id="f"><textarea id="q" rows="2" placeholder="Mau ngoding apa?"></textarea><button id="s">Kirim</button></form>
+<header><b>Moochcy</b><div id="name"></div><button id="save" hidden>Simpan</button></header>
+<main>
+<section id="files">
+  <div class="scroll" id="list"></div>
+  <div class="bar"><input id="newname" placeholder="nama file baru, mis. src/main.rs"><button id="new">Buat</button></div>
+</section>
+<section id="code">
+  <div id="editor"></div>
+  <div class="chips" id="keys"></div>
+</section>
+<section id="chat" class="on">
+  <div class="scroll" id="log"></div>
+  <form class="bar" id="f"><textarea id="q" rows="2" placeholder="Mau ngoding apa?"></textarea><button id="s">Kirim</button></form>
+</section>
+<section id="terminal">
+  <div class="scroll" id="term"></div>
+  <div class="chips" id="quick"></div>
+  <form class="bar" id="t"><input id="cmd" placeholder="perintah…" autocapitalize="off" autocomplete="off" spellcheck="false"><button id="run">Jalan</button></form>
+</section>
+<section id="settings">
+  <div class="scroll">
+    <label>Penyedia AI</label><select id="preset"></select>
+    <label>URL API</label><input id="base" autocapitalize="off">
+    <label>Nama model</label><input id="model" autocapitalize="off" placeholder="salin dari situs penyedia">
+    <label>API key</label><input id="key" type="password" autocomplete="off">
+    <div class="row"><button id="savecfg">Simpan setelan</button></div>
+    <p id="cfgmsg"></p>
+  </div>
+</section>
+</main>
+<nav id="nav"></nav>
+<script src="/editor.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const token = location.hash.slice(1);
 
+async function api(path, body = {}) {
+  const r = await fetch(path, {method: 'POST', headers: {'X-Token': token}, body: JSON.stringify(body)});
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
+}
 // Semua teks dipasang lewat textContent supaya aman dari XSS.
+function el(tag, cls, text) {
+  const d = document.createElement(tag);
+  d.className = cls;
+  d.textContent = text ?? '';
+  return d;
+}
+
+// Tab
+const tabs = [['files','📁','File'],['code','📝','Editor'],['chat','✨','AI'],['terminal','⌨️','Terminal'],['settings','⚙️','Setelan']];
+function show(id) {
+  for (const [t] of tabs) $(t).classList.toggle('on', t === id);
+  for (const b of $('nav').children) b.classList.toggle('on', b.dataset.tab === id);
+  $('save').hidden = id !== 'code' || !current;
+  if (id === 'files') list(dir);
+}
+for (const [id, icon, label] of tabs) {
+  const b = el('button', '', label);
+  b.dataset.tab = id;
+  b.prepend(el('span', '', icon));
+  b.onclick = () => show(id);
+  $('nav').append(b);
+}
+
+// File
+let dir = '', current = '', saved = '';
+const editor = Moochcy.editor($('editor'), () => save());
+const join = (a, b) => a ? a + '/' + b : b;
+const dirty = () => current && editor.get() !== saved;
+
+async function list(path) {
+  try {
+    const items = await api('/api/list', {path});
+    dir = path;
+    $('list').replaceChildren();
+    if (dir) row('⬆️ ..', () => list(dir.split('/').slice(0, -1).join('/')));
+    for (const i of items) row((i.dir ? '📁 ' : '📄 ') + i.name, () => (i.dir ? list : open)(join(dir, i.name)));
+  } catch (e) { alert(e.message); }
+}
+function row(text, fn) {
+  const b = el('button', 'item', text);
+  b.onclick = fn;
+  $('list').append(b);
+}
+async function open(path) {
+  if (path !== current && dirty() && !confirm('Perubahan belum disimpan. Buang?')) return;
+  try {
+    if (path !== current || !dirty()) {
+      const {content} = await api('/api/read', {path});
+      current = path;
+      editor.set(content, path);
+      saved = editor.get();
+    }
+    $('name').textContent = current;
+    show('code');
+  } catch (e) { alert(e.message); }
+}
+async function save() {
+  if (!current) return;
+  const content = editor.get();
+  try {
+    await api('/api/save', {path: current, content});
+    saved = content;
+    $('name').textContent = current + ' ✓';
+  } catch (e) { alert(e.message); }
+}
+$('save').onclick = save;
+$('new').onclick = async () => {
+  const name = $('newname').value.trim();
+  if (!name) return;
+  const path = join(dir, name);
+  try {
+    // Jangan menimpa file yang sudah ada.
+    const exists = await api('/api/read', {path}).then(() => true, () => false);
+    if (!exists) await api('/api/save', {path, content: ''});
+    $('newname').value = '';
+    open(path);
+  } catch (e) { alert(e.message); }
+};
+for (const k of ['Tab','{','}','(',')','[',']','<','>','"',"'",';',':','=','/','|','&','!','_','↶','↷']) {
+  const b = el('button', 'ghost', k);
+  b.onpointerdown = e => e.preventDefault(); // keyboard HP tetap terbuka
+  b.onclick = () => current && editor.key(k);
+  $('keys').append(b);
+}
+addEventListener('beforeunload', e => { if (dirty()) e.preventDefault(); });
+
+// Chat AI
 function add(cls, text, pre) {
-  const d = document.createElement('div');
-  d.className = 'm ' + cls;
-  d.textContent = text;
-  if (pre !== undefined) {
-    const p = document.createElement('pre');
-    p.textContent = pre;
-    d.append(p);
-  }
+  const d = el('div', 'm ' + cls, text);
+  if (pre !== undefined) d.append(el('pre', '', pre));
   $('log').append(d);
   $('log').scrollTop = $('log').scrollHeight;
   return d;
 }
-
-async function call(path, body) {
+async function talk(path, body) {
   $('s').disabled = true;
   const wait = add('', 'Lagi mikir…');
   try {
-    const r = await fetch(path, {method: 'POST', headers: {'X-Token': token}, body: JSON.stringify(body)});
-    if (!r.ok) throw new Error(await r.text());
-    render(await r.json());
+    const data = await api(path, body);
+    for (const e of data.events) e.type === 'text' ? add('', e.text) : add('box', '🔧 ' + e.name, e.result);
+    if (data.error) add('box', 'Error: ' + data.error);
+    if (data.pending) ask(data.pending);
+    $('s').disabled = !!data.pending;
+    // File yang dibuka mungkin baru diubah AI.
+    if (current && !dirty()) {
+      const {content} = await api('/api/read', {path: current});
+      if (content !== saved) { editor.set(content, current); saved = editor.get(); }
+    }
   } catch (e) {
     add('box', 'Error: ' + e.message);
     $('s').disabled = false;
   }
   wait.remove();
 }
-
-function render(data) {
-  for (const e of data.events) {
-    if (e.type === 'text') add('', e.text);
-    else add('box', '🔧 ' + e.name, e.result);
-  }
-  if (data.error) add('box', 'Error: ' + data.error);
-  if (data.pending) ask(data.pending);
-  $('s').disabled = !!data.pending;
-}
-
 function ask(p) {
   const detail = Object.entries(p.args || {}).map(([k, v]) => k + ':\n' + v).join('\n\n');
   const box = add('box', 'Izinkan ' + p.name + '?', detail);
-  const row = document.createElement('div');
-  row.className = 'row';
+  const r = el('div', 'row');
   for (const [label, allow] of [['Izinkan', true], ['Tolak', false]]) {
-    const b = document.createElement('button');
-    b.textContent = label;
-    if (!allow) b.className = 'no';
-    b.onclick = () => { row.remove(); call('/api/decide', {id: p.id, allow}); };
-    row.append(b);
+    const b = el('button', allow ? '' : 'ghost', label);
+    b.onclick = () => {
+      if (allow && dirty()) return alert('Simpan dulu file di editor.');
+      r.remove();
+      talk('/api/decide', {id: p.id, allow});
+    };
+    r.append(b);
   }
-  box.append(row);
+  box.append(r);
   $('log').scrollTop = $('log').scrollHeight;
 }
-
 $('f').onsubmit = e => {
   e.preventDefault();
   const text = $('q').value.trim();
   if (!text || $('s').disabled) return;
   $('q').value = '';
   add('user', text);
-  call('/api/chat', {message: text});
+  talk('/api/chat', {message: text});
 };
+
+// Terminal
+async function exec(command) {
+  $('run').disabled = true;
+  $('term').append(el('div', '', '$ ' + command));
+  try {
+    $('term').append(el('div', '', (await api('/api/exec', {command})).output));
+  } catch (e) { $('term').append(el('div', '', e.message)); }
+  $('run').disabled = false;
+  $('term').scrollTop = $('term').scrollHeight;
+}
+$('t').onsubmit = e => {
+  e.preventDefault();
+  const c = $('cmd').value.trim();
+  if (c && !$('run').disabled) { $('cmd').value = ''; exec(c); }
+};
+const quick = {
+  'git status': () => exec('git status --short --branch'),
+  'git diff': () => exec('git diff'),
+  'git pull': () => exec('git pull --ff-only'),
+  'commit': () => {
+    const m = prompt('Pesan commit:');
+    if (m) exec("git add -A && git commit -m '" + m.replaceAll("'", "'\\''") + "'");
+  },
+  'push': () => confirm('Push ke GitHub?') && exec('git push'),
+  'bersihkan': () => $('term').replaceChildren(),
+};
+for (const [label, fn] of Object.entries(quick)) {
+  const b = el('button', 'ghost', label);
+  b.onclick = () => $('run').disabled || fn();
+  $('quick').append(b);
+}
+
+// Setelan
+const presets = {
+  'Lainnya': '',
+  'OpenAI (GPT)': 'https://api.openai.com/v1',
+  'Anthropic (Claude)': 'https://api.anthropic.com/v1',
+  'Google (Gemini)': 'https://generativelanguage.googleapis.com/v1beta/openai',
+  'OpenRouter': 'https://openrouter.ai/api/v1',
+  'Ollama (lokal)': 'http://127.0.0.1:11434/v1',
+};
+for (const [name, url] of Object.entries(presets)) {
+  const o = el('option', '', name);
+  o.value = url;
+  $('preset').append(o);
+}
+$('preset').onchange = () => { $('base').value = $('preset').value; };
+function filled(c) {
+  $('base').value = c.base_url;
+  $('model').value = c.model;
+  $('preset').value = Object.values(presets).includes(c.base_url) ? c.base_url : '';
+  $('key').value = '';
+  $('key').placeholder = c.has_key ? 'tersimpan (kosongkan kalau tidak diganti)' : 'belum diisi';
+}
+$('savecfg').onclick = async () => {
+  try {
+    filled(await api('/api/config', {base_url: $('base').value, model: $('model').value, api_key: $('key').value}));
+    $('cfgmsg').textContent = 'Tersimpan ✓';
+  } catch (e) { $('cfgmsg').textContent = e.message; }
+};
+api('/api/config').then(c => { filled(c); if (!c.base_url) show('settings'); }, e => add('box', 'Error: ' + e.message));
+show('chat');
 </script>
 </body>
 </html>

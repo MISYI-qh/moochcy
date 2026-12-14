@@ -36,7 +36,7 @@ pub fn needs_approval(name: &str) -> bool {
 }
 
 /// Ubah path relatif jadi path penuh, tolak yang keluar dari folder kerja.
-fn resolve(root: &Path, rel: &str) -> Result<PathBuf, String> {
+pub fn resolve(root: &Path, rel: &str) -> Result<PathBuf, String> {
     let mut path = root.to_path_buf();
     for part in Path::new(rel).components() {
         match part {
@@ -121,7 +121,7 @@ fn execute(root: &Path, name: &str, args: &Value) -> Result<String, String> {
     }
 }
 
-fn shell(root: &Path, command: &str) -> Result<String, String> {
+pub fn shell(root: &Path, command: &str) -> Result<String, String> {
     let mut child = Command::new("sh")
         // Gabungkan stderr ke stdout supaya urutannya tetap.
         .args(["-c", "exec 2>&1; eval \"$1\"", "sh", command])
